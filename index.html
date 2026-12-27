@@ -11,7 +11,7 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="apple-touch-icon.png" />
   <title>Flappy Capybara</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
 </head>
 <body>
   <main class="app">
@@ -39,7 +39,7 @@
         <div class="card">
           <div class="tag">CHILL ARCADE</div>
           <h2>Flappy Capybara</h2>
-          <p class="subtitle">Giữ bé Capybara cùng quả quýt Yuzu bay qua các rặng tre nhé!</p>
+          <p class="subtitle">Bay qua rặng tre và ăn <strong>☕ Cà phê</strong>, <strong>🍜 Bún Ngon</strong> để nhận <strong>+2 điểm</strong>!</p>
           <div class="stats-pill">
             <span>Kỷ lục hiện tại</span>
             <strong id="startBest">0</strong>
@@ -94,6 +94,7 @@
               <strong id="finalBest">0</strong>
             </div>
           </div>
+          <div id="bonusSummary" class="bonus-summary hidden"></div>
           <div id="newBestTag" class="new-best hidden">🎉 Kỷ lục mới!</div>
           <button id="restartBtn" class="primary-btn" type="button">Chơi lại</button>
           <p class="controls-hint">Nhấn <kbd>Space</kbd> hoặc <kbd>R</kbd> để chơi lại nhanh</p>
@@ -121,7 +122,7 @@
     </footer>
   </main>
 
-  <script src="game.js?v=2"></script>
+  <script src="game.js?v=3"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {
