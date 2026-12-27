@@ -169,6 +169,16 @@
     { x: 350, y: 124, scale: 0.78, speed: 18 },
   ];
 
+  // Sponsor sky hot-air balloons floating gently in the far background
+  const sponsorImages = [new Image(), new Image()];
+  sponsorImages[0].src = "sponsor-qkafe.png";
+  sponsorImages[1].src = "sponsor-bunngon.png";
+
+  const sponsorBalloons = [
+    { x: 76, y: 112, baseY: 112, r: 24, speed: 16, imgIdx: 0, phase: 0.3, accent: "#c81e1e" },
+    { x: 350, y: 158, baseY: 158, r: 25, speed: 13, imgIdx: 1, phase: 2.4, accent: "#c8922b" },
+  ];
+
   const stars = Array.from({ length: 28 }, (_, i) => ({
     x: (i * 73 + 29) % W,
     y: (i * 41 + 17) % 250,
@@ -344,6 +354,16 @@
       if (c.x < -90) c.x = W + 70;
     }
 
+    // Drift sponsor balloons gently in the background sky
+    for (const b of sponsorBalloons) {
+      b.x -= b.speed * dt;
+      b.y = b.baseY + Math.sin(elapsed * 1.4 + b.phase) * 7;
+      if (b.x < -60) {
+        b.x = W + 70 + Math.random() * 60;
+        b.baseY = 92 + Math.random() * 110;
+      }
+    }
+
     // Update particles
     for (let i = particles.length - 1; i >= 0; i--) {
       const p = particles[i];
@@ -357,7 +377,7 @@
     if (state === STATE.MENU) {
       groundOffset = (groundOffset + BASE_SPEED * 0.65 * dt) % 48;
       capy.x = W * 0.5;
-      capy.y = 132 + Math.sin(elapsed * 3.5) * 9;
+      capy.y = 104 + Math.sin(elapsed * 3.5) * 8;
       capy.rot = Math.sin(elapsed * 3.5) * 0.06;
       capy.wingPhase += dt * 10;
       capy.yuzuOffset = Math.sin(elapsed * 3.5 - 0.6) * 2.2;
@@ -558,6 +578,64 @@
       ctx.arc(43, 0, 17, 0, Math.PI * 2);
       ctx.arc(20, 6, 18, 0, Math.PI * 2);
       ctx.fill();
+      ctx.restore();
+    }
+
+    // Subtle sponsor hot-air balloons drifting behind pipes
+    for (const b of sponsorBalloons) {
+      const img = sponsorImages[b.imgIdx];
+      ctx.save();
+      ctx.translate(b.x, b.y);
+      ctx.globalAlpha = state === STATE.PLAYING ? 0.82 : 0.92;
+
+      // Ropes to basket
+      ctx.strokeStyle = "rgba(92, 64, 38, 0.55)";
+      ctx.lineWidth = 1.3;
+      ctx.beginPath();
+      ctx.moveTo(-8, b.r - 3);
+      ctx.lineTo(-5, b.r + 11);
+      ctx.moveTo(8, b.r - 3);
+      ctx.lineTo(5, b.r + 11);
+      ctx.stroke();
+
+      // Cute woven basket
+      ctx.fillStyle = "#b57d47";
+      ctx.strokeStyle = "#6c4521";
+      ctx.lineWidth = 1.4;
+      ctx.beginPath();
+      ctx.roundRect(-7, b.r + 10, 14, 9, 3);
+      ctx.fill();
+      ctx.stroke();
+
+      // Balloon white circle backing + accent border
+      ctx.fillStyle = "#ffffff";
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Clipped sponsor logo inside balloon
+      if (img && img.complete && img.naturalWidth > 0) {
+        ctx.save();
+        ctx.beginPath();
+        ctx.arc(0, 0, b.r - 2, 0, Math.PI * 2);
+        ctx.clip();
+        ctx.drawImage(img, -(b.r - 2), -(b.r - 2), (b.r - 2) * 2, (b.r - 2) * 2);
+        ctx.restore();
+      }
+
+      // Outer rim
+      ctx.strokeStyle = b.accent;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r, 0, Math.PI * 2);
+      ctx.stroke();
+
+      // Soft balloon gloss highlight
+      ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.beginPath();
+      ctx.ellipse(-b.r * 0.36, -b.r * 0.36, b.r * 0.24, b.r * 0.14, -0.6, 0, Math.PI * 2);
+      ctx.fill();
+
       ctx.restore();
     }
   }
