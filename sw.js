@@ -1,9 +1,9 @@
-const CACHE_NAME = "flappy-capybara-v2";
+const CACHE_NAME = "flappy-capybara-v3";
 const ASSETS = [
   "./",
   "./index.html",
-  "./style.css",
-  "./game.js",
+  "./style.css?v=2",
+  "./game.js?v=2",
   "./manifest.json",
   "./apple-touch-icon.png",
   "./icon-512.png",
