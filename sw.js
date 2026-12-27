@@ -1,4 +1,4 @@
-const CACHE_NAME = "flappy-capybara-v1";
+const CACHE_NAME = "flappy-capybara-v2";
 const ASSETS = [
   "./",
   "./index.html",
@@ -6,7 +6,9 @@ const ASSETS = [
   "./game.js",
   "./manifest.json",
   "./apple-touch-icon.png",
-  "./icon-512.png"
+  "./icon-512.png",
+  "./sponsor-qkafe.png",
+  "./sponsor-bunngon.png"
 ];
 
 self.addEventListener("install", (event) => {
@@ -25,8 +27,18 @@ self.addEventListener("activate", (event) => {
   self.clients.claim();
 });
 
+// Network-first so updates from GitHub Pages arrive immediately, with offline cache fallback
 self.addEventListener("fetch", (event) => {
+  if (event.request.method !== "GET") return;
   event.respondWith(
-    caches.match(event.request).then((cached) => cached || fetch(event.request))
+    fetch(event.request)
+      .then((response) => {
+        if (response && response.status === 200) {
+          const copy = response.clone();
+          caches.open(CACHE_NAME).then((cache) => cache.put(event.request, copy));
+        }
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });
