@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="Flappy Capybara" />
+  <meta name="theme-color" content="#1d2d25" />
+  <link rel="manifest" href="manifest.json" />
+  <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
+  <link rel="icon" type="image/png" href="apple-touch-icon.png" />
+  <title>Flappy Capybara</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="app">
+    <header class="hud-bar">
+      <div class="brand">
+        <span class="badge-icon" aria-hidden="true">🍊</span>
+        <h1>Flappy Capybara</h1>
+      </div>
+      <div class="hud-actions">
+        <button id="pauseBtn" class="icon-btn" type="button" title="Tạm dừng (P)" aria-label="Tạm dừng">
+          ⏸
+        </button>
+        <button id="soundBtn" class="icon-btn" type="button" title="Bật/Tắt âm thanh (M)" aria-label="Bật hoặc tắt âm thanh">
+          🔊
+        </button>
+      </div>
+    </header>
+
+    <section class="stage-wrap">
+      <canvas id="gameCanvas" width="420" height="640" aria-label="Khung chơi game Flappy Capybara"></canvas>
+
+      <div id="scoreLive" class="score-live hidden" aria-live="polite">0</div>
+
+      <div id="startOverlay" class="overlay">
+        <div class="card">
+          <div class="tag">CHILL ARCADE</div>
+          <h2>Flappy Capybara</h2>
+          <p class="subtitle">Giữ bé Capybara cùng quả quýt Yuzu bay qua các rặng tre nhé!</p>
+          <div class="stats-pill">
+            <span>Kỷ lục hiện tại</span>
+            <strong id="startBest">0</strong>
+          </div>
+          <button id="startBtn" class="primary-btn" type="button">Chơi ngay</button>
+          <p class="controls-hint">Nhấn <kbd>Space</kbd> / <kbd>↑</kbd> hoặc <strong>Click chuột</strong> để bay</p>
+        </div>
+      </div>
+
+      <div id="pauseOverlay" class="overlay hidden">
+        <div class="card compact">
+          <h2>Đang tạm dừng</h2>
+          <p class="subtitle">Capybara đang nghỉ ngơi một chút...</p>
+          <button id="resumeBtn" class="primary-btn" type="button">Tiếp tục</button>
+        </div>
+      </div>
+
+      <div id="gameOverOverlay" class="overlay hidden">
+        <div class="card">
+          <div id="medalBadge" class="medal hidden"></div>
+          <h2>Ôi, đụng tre rồi!</h2>
+          <div class="scoreboard">
+            <div class="score-box">
+              <span>Điểm</span>
+              <strong id="finalScore">0</strong>
+            </div>
+            <div class="score-box highlight">
+              <span>Kỷ lục</span>
+              <strong id="finalBest">0</strong>
+            </div>
+          </div>
+          <div id="newBestTag" class="new-best hidden">🎉 Kỷ lục mới!</div>
+          <button id="restartBtn" class="primary-btn" type="button">Chơi lại</button>
+          <p class="controls-hint">Nhấn <kbd>Space</kbd> hoặc <kbd>R</kbd> để chơi lại nhanh</p>
+        </div>
+      </div>
+    </section>
+
+    <footer class="footer-note">
+      <span><kbd>Space</kbd> / Click: Bay</span>
+      <span><kbd>P</kbd>: Tạm dừng</span>
+      <span><kbd>M</kbd>: Âm thanh</span>
+    </footer>
+  </main>
+
+  <script src="game.js"></script>
+  <script>
+    if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
+      window.addEventListener("load", () => {
+        navigator.serviceWorker.register("./sw.js").catch(() => {});
+      });
+    }
+  </script>
+</body>
+</html>
