@@ -23,6 +23,7 @@
   const startBestEl = document.getElementById("startBest");
   const finalScoreEl = document.getElementById("finalScore");
   const finalBestEl = document.getElementById("finalBest");
+  const bonusSummaryEl = document.getElementById("bonusSummary");
   const newBestTag = document.getElementById("newBestTag");
   const medalBadge = document.getElementById("medalBadge");
 
@@ -122,6 +123,25 @@
     osc.stop(now + 0.25);
   }
 
+  function playBonusSound() {
+    const ac = ensureAudio();
+    if (!ac) return;
+    const now = ac.currentTime;
+    [659.25, 880, 1174.66].forEach((freq, idx) => {
+      const osc = ac.createOscillator();
+      const gain = ac.createGain();
+      osc.type = "triangle";
+      const t = now + idx * 0.055;
+      osc.frequency.setValueAtTime(freq, t);
+      gain.gain.setValueAtTime(0.15, t);
+      gain.gain.exponentialRampToValueAtTime(0.001, t + 0.16);
+      osc.connect(gain);
+      gain.connect(ac.destination);
+      osc.start(t);
+      osc.stop(t + 0.17);
+    });
+  }
+
   // Game state
   const STATE = {
     MENU: "menu",
@@ -158,8 +178,13 @@
     radiusY: 16,
   };
 
-  // Pipes & background elements
+  // Pipes, pickups & background elements
   let pipes = [];
+  let pickups = [];
+  let floatingTexts = [];
+  let pipeCount = 0;
+  let coffeesCollected = 0;
+  let bunsCollected = 0;
   let pipeSpawnTimer = 0;
   let particles = [];
 
@@ -169,14 +194,14 @@
     { x: 350, y: 124, scale: 0.78, speed: 18 },
   ];
 
-  // Sponsor sky hot-air balloons floating gently in the far background
+  // Larger, crisper sponsor hot-air balloons drifting gently in the sky
   const sponsorImages = [new Image(), new Image()];
   sponsorImages[0].src = "sponsor-qkafe.png";
   sponsorImages[1].src = "sponsor-bunngon.png";
 
   const sponsorBalloons = [
-    { x: 76, y: 112, baseY: 112, r: 24, speed: 16, imgIdx: 0, phase: 0.3, accent: "#c81e1e" },
-    { x: 350, y: 158, baseY: 158, r: 25, speed: 13, imgIdx: 1, phase: 2.4, accent: "#c8922b" },
+    { x: 74, y: 98, baseY: 98, r: 35, speed: 15, imgIdx: 0, phase: 0.3, accent: "#c81e1e" },
+    { x: 344, y: 122, baseY: 122, r: 36, speed: 12.5, imgIdx: 1, phase: 2.4, accent: "#c8922b" },
   ];
 
   const stars = Array.from({ length: 28 }, (_, i) => ({
@@ -197,6 +222,11 @@
   function resetGame() {
     score = 0;
     pipes = [];
+    pickups = [];
+    floatingTexts = [];
+    pipeCount = 0;
+    coffeesCollected = 0;
+    bunsCollected = 0;
     particles = [];
     pipeSpawnTimer = 0.75;
     capy.x = 118;
@@ -210,6 +240,15 @@
     flashAlpha = 0;
     shakeTime = 0;
     scoreLive.textContent = "0";
+  }
+
+  function addScore(points) {
+    score += points;
+    scoreLive.textContent = String(score);
+    scoreLive.classList.remove("pop");
+    void scoreLive.offsetWidth;
+    scoreLive.classList.add("pop");
+    setTimeout(() => scoreLive.classList.remove("pop"), 120);
   }
 
   function startGame() {
@@ -272,6 +311,15 @@
     finalBestEl.textContent = bestScore;
     newBestTag.classList.toggle("hidden", !isNewBest);
 
+    if (bonusSummaryEl) {
+      if (coffeesCollected > 0 || bunsCollected > 0) {
+        bonusSummaryEl.textContent = `Đã thưởng thức: ☕ Q' Ka Fé ×${coffeesCollected}  ·  🍜 Bún Ngon ×${bunsCollected}`;
+        bonusSummaryEl.classList.remove("hidden");
+      } else {
+        bonusSummaryEl.classList.add("hidden");
+      }
+    }
+
     // Medal calculation
     let medalText = "";
     if (score >= 50) medalText = "💎 Capybara Huyền Thoại";
@@ -322,14 +370,35 @@
     const minTop = 74;
     const maxTop = PLAY_H - gap - 74;
     const topH = minTop + Math.random() * (maxTop - minTop);
+    const pipeX = W + 44;
+    const pipeW = 66;
+    pipeCount += 1;
     pipes.push({
-      x: W + 44,
-      w: 66,
+      x: pipeX,
+      w: pipeW,
       topH,
       gap,
       scored: false,
       leafSide: Math.random() > 0.5 ? 1 : -1,
     });
+
+    // Spawn collectible sponsor treat (Coffee or Bún Ngon) inside pipe gap (+2 pts!)
+    if (pipeCount % 3 !== 0) {
+      const kind = pipeCount % 2 === 1 ? "coffee" : "bun";
+      const safeMargin = 34;
+      const offsetRange = Math.max(0, gap * 0.5 - safeMargin);
+      const yOffset = (Math.random() - 0.5) * offsetRange * 1.1;
+      const baseY = topH + gap * 0.5 + yOffset;
+      pickups.push({
+        kind,
+        x: pipeX + pipeW * 0.5,
+        y: baseY,
+        baseY,
+        r: 20,
+        phase: Math.random() * Math.PI * 2,
+        collected: false,
+      });
+    }
   }
 
   function circleRectCollide(cx, cy, rx, ry, rectX, rectY, rectW, rectH) {
@@ -357,11 +426,19 @@
     // Drift sponsor balloons gently in the background sky
     for (const b of sponsorBalloons) {
       b.x -= b.speed * dt;
-      b.y = b.baseY + Math.sin(elapsed * 1.4 + b.phase) * 7;
-      if (b.x < -60) {
-        b.x = W + 70 + Math.random() * 60;
-        b.baseY = 92 + Math.random() * 110;
+      b.y = b.baseY + Math.sin(elapsed * 1.35 + b.phase) * 8;
+      if (b.x < -75) {
+        b.x = W + 78 + Math.random() * 65;
+        b.baseY = 86 + Math.random() * 105;
       }
+    }
+
+    // Update floating bonus texts
+    for (let i = floatingTexts.length - 1; i >= 0; i--) {
+      const ft = floatingTexts[i];
+      ft.y += ft.vy * dt;
+      ft.life -= dt;
+      if (ft.life <= 0) floatingTexts.splice(i, 1);
     }
 
     // Update particles
@@ -447,12 +524,7 @@
       // Score check
       if (!p.scored && p.x + p.w * 0.5 < capy.x) {
         p.scored = true;
-        score += 1;
-        scoreLive.textContent = String(score);
-        scoreLive.classList.remove("pop");
-        void scoreLive.offsetWidth;
-        scoreLive.classList.add("pop");
-        setTimeout(() => scoreLive.classList.remove("pop"), 120);
+        addScore(1);
         playScoreSound();
       }
 
@@ -474,6 +546,61 @@
 
       if (p.x + p.w < -60) {
         pipes.splice(i, 1);
+      }
+    }
+
+    // Move & collect sponsor bonus items (Coffee / Bún Ngon)
+    for (let i = pickups.length - 1; i >= 0; i--) {
+      const item = pickups[i];
+      item.x -= spd * dt;
+      item.y = item.baseY + Math.sin(elapsed * 4.5 + item.phase) * 6;
+
+      const dx = capy.x - item.x;
+      const dy = capy.y - item.y;
+      const grabR = item.r + 22;
+      if (!item.collected && dx * dx + dy * dy <= grabR * grabR) {
+        item.collected = true;
+        addScore(2);
+        playBonusSound();
+
+        const isCoffee = item.kind === "coffee";
+        if (isCoffee) coffeesCollected += 1;
+        else bunsCollected += 1;
+
+        floatingTexts.push({
+          x: item.x,
+          y: item.y - 16,
+          vy: -56,
+          text: isCoffee ? "+2 ☕ Q' Ka Fé!" : "+2 🍜 Bún Ngon!",
+          color: isCoffee ? "#ffe066" : "#fff1a8",
+          stroke: isCoffee ? "#8f1313" : "#6b4400",
+          life: 0.95,
+          maxLife: 0.95,
+        });
+
+        for (let k = 0; k < 12; k++) {
+          const ang = (Math.PI * 2 * k) / 12 + Math.random() * 0.2;
+          const pSpd = 65 + Math.random() * 115;
+          particles.push({
+            x: item.x,
+            y: item.y,
+            vx: Math.cos(ang) * pSpd,
+            vy: Math.sin(ang) * pSpd - 25,
+            r: 2.6 + Math.random() * 3.2,
+            life: 0.48 + Math.random() * 0.25,
+            maxLife: 0.73,
+            color: isCoffee
+              ? (k % 2 === 0 ? "#ff6b6b" : "#ffd166")
+              : (k % 2 === 0 ? "#ffbe3b" : "#fff5cc"),
+          });
+        }
+
+        pickups.splice(i, 1);
+        continue;
+      }
+
+      if (item.x < -50) {
+        pickups.splice(i, 1);
       }
     }
   }
@@ -581,33 +708,45 @@
       ctx.restore();
     }
 
-    // Subtle sponsor hot-air balloons drifting behind pipes
+    // Larger, sharper sponsor hot-air balloons drifting behind pipes
     for (const b of sponsorBalloons) {
       const img = sponsorImages[b.imgIdx];
       ctx.save();
       ctx.translate(b.x, b.y);
-      ctx.globalAlpha = state === STATE.PLAYING ? 0.82 : 0.92;
+      ctx.globalAlpha = state === STATE.PLAYING ? 0.9 : 0.98;
+
+      // Subtle soft halo behind balloon
+      ctx.fillStyle = "rgba(255, 255, 255, 0.2)";
+      ctx.beginPath();
+      ctx.arc(0, 0, b.r + 5, 0, Math.PI * 2);
+      ctx.fill();
 
       // Ropes to basket
-      ctx.strokeStyle = "rgba(92, 64, 38, 0.55)";
-      ctx.lineWidth = 1.3;
+      ctx.strokeStyle = "rgba(92, 64, 38, 0.7)";
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.moveTo(-8, b.r - 3);
-      ctx.lineTo(-5, b.r + 11);
-      ctx.moveTo(8, b.r - 3);
-      ctx.lineTo(5, b.r + 11);
+      ctx.moveTo(-11, b.r - 4);
+      ctx.lineTo(-7, b.r + 14);
+      ctx.moveTo(11, b.r - 4);
+      ctx.lineTo(7, b.r + 14);
       ctx.stroke();
 
       // Cute woven basket
-      ctx.fillStyle = "#b57d47";
+      ctx.fillStyle = "#c0844b";
       ctx.strokeStyle = "#6c4521";
-      ctx.lineWidth = 1.4;
+      ctx.lineWidth = 1.6;
       ctx.beginPath();
-      ctx.roundRect(-7, b.r + 10, 14, 9, 3);
+      ctx.roundRect(-9, b.r + 13, 18, 11, 3.5);
       ctx.fill();
       ctx.stroke();
+      ctx.strokeStyle = "rgba(108, 69, 33, 0.45)";
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(-8, b.r + 18.5);
+      ctx.lineTo(8, b.r + 18.5);
+      ctx.stroke();
 
-      // Balloon white circle backing + accent border
+      // Balloon white circle backing
       ctx.fillStyle = "#ffffff";
       ctx.beginPath();
       ctx.arc(0, 0, b.r, 0, Math.PI * 2);
@@ -617,23 +756,23 @@
       if (img && img.complete && img.naturalWidth > 0) {
         ctx.save();
         ctx.beginPath();
-        ctx.arc(0, 0, b.r - 2, 0, Math.PI * 2);
+        ctx.arc(0, 0, b.r - 2.5, 0, Math.PI * 2);
         ctx.clip();
-        ctx.drawImage(img, -(b.r - 2), -(b.r - 2), (b.r - 2) * 2, (b.r - 2) * 2);
+        ctx.drawImage(img, -(b.r - 2.5), -(b.r - 2.5), (b.r - 2.5) * 2, (b.r - 2.5) * 2);
         ctx.restore();
       }
 
-      // Outer rim
+      // Crisp outer rim
       ctx.strokeStyle = b.accent;
-      ctx.lineWidth = 2;
+      ctx.lineWidth = 2.6;
       ctx.beginPath();
       ctx.arc(0, 0, b.r, 0, Math.PI * 2);
       ctx.stroke();
 
       // Soft balloon gloss highlight
-      ctx.fillStyle = "rgba(255, 255, 255, 0.25)";
+      ctx.fillStyle = "rgba(255, 255, 255, 0.22)";
       ctx.beginPath();
-      ctx.ellipse(-b.r * 0.36, -b.r * 0.36, b.r * 0.24, b.r * 0.14, -0.6, 0, Math.PI * 2);
+      ctx.ellipse(-b.r * 0.35, -b.r * 0.35, b.r * 0.22, b.r * 0.13, -0.6, 0, Math.PI * 2);
       ctx.fill();
 
       ctx.restore();
@@ -928,6 +1067,176 @@
     ctx.restore();
   }
 
+  function drawPickups() {
+    for (const item of pickups) {
+      ctx.save();
+      ctx.translate(item.x, item.y);
+      const pulse = 1 + Math.sin(elapsed * 6 + item.phase) * 0.06;
+      ctx.scale(pulse, pulse);
+
+      const isCoffee = item.kind === "coffee";
+
+      // Glowing collectible aura badge
+      const auraGrad = ctx.createRadialGradient(0, 0, 4, 0, 0, 25);
+      if (isCoffee) {
+        auraGrad.addColorStop(0, "rgba(255, 245, 235, 0.95)");
+        auraGrad.addColorStop(0.65, "rgba(235, 76, 66, 0.38)");
+        auraGrad.addColorStop(1, "rgba(235, 76, 66, 0)");
+      } else {
+        auraGrad.addColorStop(0, "rgba(255, 250, 224, 0.95)");
+        auraGrad.addColorStop(0.65, "rgba(242, 180, 48, 0.42)");
+        auraGrad.addColorStop(1, "rgba(242, 180, 48, 0)");
+      }
+      ctx.fillStyle = auraGrad;
+      ctx.beginPath();
+      ctx.arc(0, 0, 25, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Inner coin ring
+      ctx.fillStyle = "rgba(255, 253, 246, 0.92)";
+      ctx.strokeStyle = isCoffee ? "#c81e1e" : "#c88a1e";
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.arc(0, 0, 17, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      if (isCoffee) {
+        // Cute Q' Ka Fé takeaway coffee cup
+        // Straw
+        ctx.strokeStyle = "#c81e1e";
+        ctx.lineWidth = 2.2;
+        ctx.lineCap = "round";
+        ctx.beginPath();
+        ctx.moveTo(2, -13);
+        ctx.lineTo(5, -6);
+        ctx.stroke();
+
+        // Cup body
+        ctx.fillStyle = "#fff8ee";
+        ctx.strokeStyle = "#4d2c19";
+        ctx.lineWidth = 1.6;
+        ctx.beginPath();
+        ctx.moveTo(-8, -5);
+        ctx.lineTo(8, -5);
+        ctx.lineTo(6, 10);
+        ctx.lineTo(-6, 10);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Red Q' Ka Fé coffee sleeve
+        ctx.fillStyle = "#d12222";
+        ctx.beginPath();
+        ctx.moveTo(-7.3, -0.5);
+        ctx.lineTo(7.3, -0.5);
+        ctx.lineTo(6.6, 5.5);
+        ctx.lineTo(-6.6, 5.5);
+        ctx.closePath();
+        ctx.fill();
+
+        // Tiny white Q dot on sleeve
+        ctx.fillStyle = "#ffffff";
+        ctx.beginPath();
+        ctx.arc(0, 2.5, 1.9, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Cup lid
+        ctx.fillStyle = "#f2e5d5";
+        ctx.strokeStyle = "#4d2c19";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(-9.5, -8.5, 19, 3.8, 2);
+        ctx.fill();
+        ctx.stroke();
+      } else {
+        // Cute steaming Bún Ngon noodle bowl
+        // Rising steam wisps
+        ctx.strokeStyle = "rgba(180, 130, 50, 0.7)";
+        ctx.lineWidth = 1.4;
+        ctx.lineCap = "round";
+        for (const sx of [-4, 1, 5.5]) {
+          ctx.beginPath();
+          ctx.moveTo(sx, -6);
+          ctx.quadraticCurveTo(sx - 2, -9.5, sx + 1, -12.5);
+          ctx.stroke();
+        }
+
+        // Chopsticks resting across top
+        ctx.strokeStyle = "#6e3f19";
+        ctx.lineWidth = 1.7;
+        ctx.beginPath();
+        ctx.moveTo(-3, -3.5);
+        ctx.lineTo(12, -8.5);
+        ctx.moveTo(-1, -1.5);
+        ctx.lineTo(12.5, -5.2);
+        ctx.stroke();
+
+        // White vermicelli noodles mound + green herbs + golden broth hint
+        ctx.fillStyle = "#fff9e8";
+        ctx.strokeStyle = "#c99738";
+        ctx.lineWidth = 1.2;
+        ctx.beginPath();
+        ctx.ellipse(0, -1, 9.5, 4.5, 0, Math.PI, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = "#4da644";
+        ctx.beginPath();
+        ctx.arc(-3.5, -2.5, 1.7, 0, Math.PI * 2);
+        ctx.arc(3, -3, 1.6, 0, Math.PI * 2);
+        ctx.fill();
+
+        // Golden-rimmed ceramic bowl
+        ctx.fillStyle = "#3a2518";
+        ctx.strokeStyle = "#c88a1e";
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.moveTo(-11, -1);
+        ctx.lineTo(11, -1);
+        ctx.quadraticCurveTo(10, 9.5, 0, 10);
+        ctx.quadraticCurveTo(-10, 9.5, -11, -1);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Bowl base
+        ctx.fillStyle = "#c88a1e";
+        ctx.fillRect(-4.5, 9.5, 9, 2.2);
+      }
+
+      // "+2" tiny pill tag at bottom right
+      ctx.fillStyle = isCoffee ? "#c81e1e" : "#c87f0a";
+      ctx.beginPath();
+      ctx.roundRect(4, 7, 17, 11, 5);
+      ctx.fill();
+      ctx.fillStyle = "#ffffff";
+      ctx.font = "800 8.5px Segoe UI, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.fillText("+2", 12.5, 12.7);
+
+      ctx.restore();
+    }
+  }
+
+  function drawFloatingTexts() {
+    for (const ft of floatingTexts) {
+      const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.font = "900 15px Segoe UI, system-ui, sans-serif";
+      ctx.textAlign = "center";
+      ctx.textBaseline = "middle";
+      ctx.lineWidth = 4;
+      ctx.strokeStyle = ft.stroke;
+      ctx.strokeText(ft.text, ft.x, ft.y);
+      ctx.fillStyle = ft.color;
+      ctx.fillText(ft.text, ft.x, ft.y);
+      ctx.restore();
+    }
+  }
+
   function drawParticles() {
     for (const p of particles) {
       const alpha = Math.max(0, p.life / p.maxLife);
@@ -950,9 +1259,11 @@
 
     drawSky();
     drawPipes();
+    drawPickups();
     drawParticles();
     drawGround();
     drawCapybara();
+    drawFloatingTexts();
 
     if (flashAlpha > 0) {
       ctx.fillStyle = `rgba(255, 255, 255, ${flashAlpha})`;
