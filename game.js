@@ -1553,8 +1553,9 @@
   }
 
   function drawSky() {
-    // Rich Ghibli cerulean day -> Golden Lao sunset -> Starry twilight (cycles every 40 pts)
-    const cycle = (score % 40) / 40;
+    // Rich Ghibli cerulean day -> Golden Lao sunset -> Starry twilight (cycles every 400 pts — 10x slower)
+    const DAY_CYCLE_POINTS = 400;
+    const cycle = (score % DAY_CYCLE_POINTS) / DAY_CYCLE_POINTS;
     let topC, midC, botC;
     let sunsetFactor = 0;
     let nightFactor = 0;
