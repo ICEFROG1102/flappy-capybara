@@ -82,19 +82,19 @@ html, body {
   width: 38px;
   height: 38px;
   border-radius: 12px;
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  background: rgba(255, 255, 255, 0.1);
+  border: 2px solid rgba(46, 26, 12, 0.45);
+  background: linear-gradient(180deg, #ffbd4a 0%, #f28c28 100%);
   color: #fff;
-  font-size: 17px;
+  font-size: 16px;
   cursor: pointer;
   display: grid;
   place-items: center;
-  transition: transform 0.12s ease, background 0.15s ease;
-  backdrop-filter: blur(8px);
+  box-shadow: 0 3px 0 rgba(46, 26, 12, 0.4), inset 0 2px 0 rgba(255, 255, 255, 0.35);
+  transition: transform 0.12s ease, filter 0.15s ease;
 }
 
 .icon-btn:hover {
-  background: rgba(255, 255, 255, 0.2);
+  filter: brightness(1.07);
   transform: translateY(-1px);
 }
 
@@ -123,13 +123,15 @@ html, body {
 
 .score-live {
   position: absolute;
-  top: 20px;
+  top: 18px;
   left: 50%;
   transform: translateX(-50%);
-  font-size: 3.1rem;
+  font-size: 3rem;
   font-weight: 900;
   color: #ffffff;
-  text-shadow: 0 4px 0 rgba(60, 42, 30, 0.55), 0 8px 20px rgba(0, 0, 0, 0.25);
+  -webkit-text-stroke: 2.5px #2e1a0c;
+  paint-order: stroke fill;
+  text-shadow: 0 4px 0 rgba(46, 26, 12, 0.72), 0 8px 18px rgba(0, 0, 0, 0.22);
   pointer-events: none;
   z-index: 5;
   transition: transform 0.1s ease;
@@ -186,8 +188,8 @@ html, body {
   font-size: 0.72rem;
   font-weight: 800;
   letter-spacing: 1px;
-  background: #e5f5dd;
-  color: #2f722b;
+  background: #fff0d1;
+  color: #9c5b0b;
   margin-bottom: 8px;
 }
 
