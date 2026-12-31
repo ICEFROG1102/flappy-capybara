@@ -1,7 +1,7 @@
 {
   "name": "Flappy Capybara",
   "short_name": "Capybara",
-  "description": "Game Flappy Bird phong cách Capybara đội quýt Yuzu cực chill",
+  "description": "ເກມ Flappy Capybara ບິນຜ່ານແຄນລາວ ສະໄຕລ໌ລາວ Ghibli",
   "start_url": "./index.html",
   "display": "standalone",
   "orientation": "portrait",

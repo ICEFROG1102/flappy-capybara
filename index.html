@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="vi">
+<html lang="lo">
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
@@ -11,7 +11,10 @@
   <link rel="apple-touch-icon" sizes="180x180" href="apple-touch-icon.png" />
   <link rel="icon" type="image/png" href="apple-touch-icon.png" />
   <title>Flappy Capybara</title>
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Noto+Sans+Lao:wght@400;600;700;800;900&display=swap" />
+  <link rel="stylesheet" href="style.css?v=5" />
 </head>
 <body>
   <main class="app">
@@ -21,33 +24,33 @@
         <h1>Flappy Capybara</h1>
       </div>
       <div class="hud-actions">
-        <button id="pauseBtn" class="icon-btn" type="button" title="Tạm dừng (P)" aria-label="Tạm dừng">
+        <button id="pauseBtn" class="icon-btn" type="button" title="ຢຸດຊົ່ວຄາວ (P)" aria-label="ຢຸດຊົ່ວຄາວ">
           ⏸
         </button>
-        <button id="soundBtn" class="icon-btn" type="button" title="Bật/Tắt âm thanh (M)" aria-label="Bật hoặc tắt âm thanh">
+        <button id="soundBtn" class="icon-btn" type="button" title="ເປີດ/ປິດສຽງ (M)" aria-label="ເປີດ ຫຼື ປິດສຽງ">
           🔊
         </button>
       </div>
     </header>
 
     <section class="stage-wrap">
-      <canvas id="gameCanvas" width="420" height="640" aria-label="Khung chơi game Flappy Capybara"></canvas>
+      <canvas id="gameCanvas" width="420" height="640" aria-label="ໜ້າຈໍເກມ Flappy Capybara"></canvas>
 
       <div id="scoreLive" class="score-live hidden" aria-live="polite">0</div>
 
       <div id="startOverlay" class="overlay">
         <div class="card">
-          <div class="tag">LAO GHIBLI ARCADE</div>
+          <div class="tag">ເກມລາວ • GHIBLI</div>
           <h2>Flappy Capybara</h2>
-          <p class="subtitle">Bay qua ống Khèn Lào giữa phong cảnh Lào và ăn <strong>☕ Cà phê</strong>, <strong>🍜 Bún Ngon</strong> để nhận <strong>+2 điểm</strong>!</p>
+          <p class="subtitle">ບິນຜ່ານແຄນລາວທ່າມກາງທິວທັດເມືອງລາວ ແລະ ກິນ <strong>☕ ກາເຟ</strong>, <strong>🍜 ບຸນງອນ</strong> ເພື່ອຮັບ <strong>+2 ຄະແນນ</strong>!</p>
           <div class="stats-pill">
-            <span>Kỷ lục hiện tại</span>
+            <span>ສະຖິຕິສູງສຸດ</span>
             <strong id="startBest">0</strong>
           </div>
-          <button id="startBtn" class="primary-btn" type="button">Chơi ngay</button>
-          <p class="controls-hint">Nhấn <kbd>Space</kbd> / <kbd>↑</kbd> hoặc <strong>Chạm / Click</strong> để bay</p>
-          <div class="sponsor-strip" aria-label="Nhà tài trợ">
-            <span class="sponsor-label">Nhà tài trợ đồng hành</span>
+          <button id="startBtn" class="primary-btn" type="button">ເລີ່ມຫຼິ້ນ</button>
+          <p class="controls-hint">ກົດ <kbd>Space</kbd> / <kbd>↑</kbd> ຫຼື <strong>ແຕະໜ້າຈໍ / ຄລິກ</strong> ເພື່ອບິນ</p>
+          <div class="sponsor-strip" aria-label="ຜູ້ສະໜັບສະໜູນ">
+            <span class="sponsor-label">ຜູ້ສະໜັບສະໜູນຫຼັກ</span>
             <div class="sponsor-logos">
               <div class="sponsor-chip">
                 <img src="sponsor-qkafe.png" alt="Q' Ka Fé" />
@@ -64,10 +67,10 @@
 
       <div id="pauseOverlay" class="overlay hidden">
         <div class="card compact">
-          <h2>Đang tạm dừng</h2>
-          <p class="subtitle">Capybara đang nhâm nhi chút cà phê...</p>
-          <button id="resumeBtn" class="primary-btn" type="button">Tiếp tục</button>
-          <div class="sponsor-strip compact" aria-label="Nhà tài trợ">
+          <h2>ຢຸດຊົ່ວຄາວ</h2>
+          <p class="subtitle">ຄາປີບາຣາກຳລັງຈິບກາເຟພັກຜ່ອນ...</p>
+          <button id="resumeBtn" class="primary-btn" type="button">ຫຼິ້ນຕໍ່</button>
+          <div class="sponsor-strip compact" aria-label="ຜູ້ສະໜັບສະໜູນ">
             <div class="sponsor-logos">
               <div class="sponsor-chip mini">
                 <img src="sponsor-qkafe.png" alt="Q' Ka Fé" />
@@ -83,23 +86,23 @@
       <div id="gameOverOverlay" class="overlay hidden">
         <div class="card">
           <div id="medalBadge" class="medal hidden"></div>
-          <h2>Ôi, đụng Khèn Lào rồi!</h2>
+          <h2>ໂອ້ຍ, ຕຳແຄນລາວແລ້ວ!</h2>
           <div class="scoreboard">
             <div class="score-box">
-              <span>Điểm</span>
+              <span>ຄະແນນ</span>
               <strong id="finalScore">0</strong>
             </div>
             <div class="score-box highlight">
-              <span>Kỷ lục</span>
+              <span>ສະຖິຕິ</span>
               <strong id="finalBest">0</strong>
             </div>
           </div>
           <div id="bonusSummary" class="bonus-summary hidden"></div>
-          <div id="newBestTag" class="new-best hidden">🎉 Kỷ lục mới!</div>
-          <button id="restartBtn" class="primary-btn" type="button">Chơi lại</button>
-          <p class="controls-hint">Nhấn <kbd>Space</kbd> hoặc <kbd>R</kbd> để chơi lại nhanh</p>
-          <div class="sponsor-strip compact" aria-label="Nhà tài trợ">
-            <span class="sponsor-label">Nạp năng lượng cùng nhà tài trợ</span>
+          <div id="newBestTag" class="new-best hidden">🎉 ສະຖິຕິໃໝ່!</div>
+          <button id="restartBtn" class="primary-btn" type="button">ຫຼິ້ນໃໝ່</button>
+          <p class="controls-hint">ກົດ <kbd>Space</kbd> ຫຼື <kbd>R</kbd> ເພື່ອຫຼິ້ນໃໝ່ທັນທີ</p>
+          <div class="sponsor-strip compact" aria-label="ຜູ້ສະໜັບສະໜູນ">
+            <span class="sponsor-label">ເຕີມພະລັງກັບຜູ້ສະໜັບສະໜູນ</span>
             <div class="sponsor-logos">
               <div class="sponsor-chip">
                 <img src="sponsor-qkafe.png" alt="Q' Ka Fé" />
@@ -116,13 +119,13 @@
     </section>
 
     <footer class="footer-note">
-      <span><kbd>Space</kbd> / Click: Bay</span>
-      <span><kbd>P</kbd>: Tạm dừng</span>
-      <span><kbd>M</kbd>: Âm thanh</span>
+      <span><kbd>Space</kbd> / ແຕະ: ບິນ</span>
+      <span><kbd>P</kbd>: ຢຸດຊົ່ວຄາວ</span>
+      <span><kbd>M</kbd>: ສຽງ</span>
     </footer>
   </main>
 
-  <script src="game.js?v=5"></script>
+  <script src="game.js?v=6"></script>
   <script>
     if ("serviceWorker" in navigator && location.protocol.startsWith("http")) {
       window.addEventListener("load", () => {

@@ -1253,7 +1253,7 @@
 
     if (bonusSummaryEl) {
       if (coffeesCollected > 0 || bunsCollected > 0) {
-        bonusSummaryEl.textContent = `Đã thưởng thức: ☕ Q' Ka Fé ×${coffeesCollected}  ·  🍜 Bún Ngon ×${bunsCollected}`;
+        bonusSummaryEl.textContent = `ໄດ້ຊີມແລ້ວ: ☕ Q' Ka Fé ×${coffeesCollected}  ·  🍜 Bún Ngon ×${bunsCollected}`;
         bonusSummaryEl.classList.remove("hidden");
       } else {
         bonusSummaryEl.classList.add("hidden");
@@ -1261,10 +1261,10 @@
     }
 
     let medalText = "";
-    if (score >= 50) medalText = "💎 Capybara Huyền Thoại";
-    else if (score >= 30) medalText = "🥇 Capybara Vàng";
-    else if (score >= 15) medalText = "🥈 Capybara Bạc";
-    else if (score >= 5) medalText = "🥉 Capybara Đồng";
+    if (score >= 50) medalText = "💎 ຄາປີບາຣາ ຕຳນານ";
+    else if (score >= 30) medalText = "🥇 ຄາປີບາຣາ ຄຳ";
+    else if (score >= 15) medalText = "🥈 ຄາປີບາຣາ ເງິນ";
+    else if (score >= 5) medalText = "🥉 ຄາປີບາຣາ ທອງແດງ";
 
     if (medalText) {
       medalBadge.textContent = medalText;
@@ -2298,7 +2298,7 @@
       ctx.roundRect(4, 7, 17, 11, 5);
       ctx.fill();
       ctx.fillStyle = "#ffffff";
-      ctx.font = "800 8.5px Segoe UI, sans-serif";
+      ctx.font = '800 8.5px "Noto Sans Lao", "Lao Sangam MN", "Segoe UI", sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.fillText("+2", 12.5, 12.7);
@@ -2312,7 +2312,7 @@
       const alpha = Math.max(0, Math.min(1, ft.life / ft.maxLife));
       ctx.save();
       ctx.globalAlpha = alpha;
-      ctx.font = "900 15px Segoe UI, system-ui, sans-serif";
+      ctx.font = '900 15px "Noto Sans Lao", "Lao Sangam MN", "Segoe UI", system-ui, sans-serif';
       ctx.textAlign = "center";
       ctx.textBaseline = "middle";
       ctx.lineWidth = 4;
